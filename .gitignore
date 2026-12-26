@@ -1,0 +1,16 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Macaulay2 / OS / Editor temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*~
