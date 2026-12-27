@@ -122,7 +122,14 @@ Although \Mtwo{} \cite{M2} provides built-in tools for integral closures of inte
   \item supporting invariants: Rees valuations $\RV(I)$ and $\RV_a(I)$, Newton polyhedra $\NP(I)$, symbolic regions $\Sigma(I)$, membership tests, and jumping numbers.
 \end{enumerate}
 
-\section{Algorithms for Rational Powers}
+\medskip
+\noindent\textbf{Overview of the paper.}
+Section~\ref{sec:rp} develops the algorithms for computing rational powers $\overline{I_u}$: we prove the Hilbert-basis characterization for monomial ideals via homogenized Newton cones (Theorem~\ref{thm:monomial-hb}, Algorithm~\ref{alg:monomial-rp}) and establish the characteristic-free Grauert--Remmert normalization algorithm for general ideals in arbitrary affine rings and over extended coefficient fields (Theorem~\ref{thm:rees-ext}, Algorithm~\ref{alg:grauert-remmert}, and Remark~\ref{rem:general-rings}).
+Section~\ref{sec:rsp} presents the algorithms for rational symbolic powers $\overline{I_{(u)}}$ and rational saturated powers $\sat_K(\overline{I_u})$, covering both the general saturation/primary-decomposition method (Algorithm~\ref{alg:general-rsp}) and the polyhedral method over the symbolic region $\Sigma(I)$ for monomial ideals (Algorithm~\ref{alg:monomial-rsp}), together with an example illustrating the role of embedded primes in $\RV_a(I)$ (Remark~\ref{rem:embedded}).
+Section~\ref{sec:examples} summarizes the complete user interface of \pkg{RationalPowers} (Table~\ref{tab:functions}) and illustrates its capabilities through worked \Mtwo{} sessions on monomial ideals, squarefree ideals, almost-monomial primary ideals, singular quotient rings, and number fields.
+Finally, Section~\ref{sec:benchmarks} reports timing benchmarks comparing the polyhedral, Grauert--Remmert, and saturation strategies across representative examples (Table~\ref{tab:benchmarks}).
+
+\section{Algorithms for Rational Powers}\label{sec:rp}
 
 Let $R$ be an affine ring over a field $\kk$, let $I \subseteq R$ be an ideal, and let $u = p/e \in \QQ_{\ge 0}$ be written in lowest terms with $p \in \ZZ_{\ge 0}$ and $e \in \ZZ_{>0}$. The boundary cases $p = 0$ (returning $R$), $I = R$ (returning $R$), and $I = 0$ with $p > 0$ (returning $\sqrt{(0)}$) are handled directly.
 
@@ -244,7 +251,7 @@ If $R$ is a non-normal affine domain with normalization $\iota : R \hookrightarr
 where $\pi_\p : R \to R/\p$ is the canonical projection (contributing $\p$ whenever $I \subseteq \p$ and $p > 0$). Finally, for coefficient rings not directly supported by \pkg{integralClosure} or \pkg{minimalPrimes}, the package automatically reduces to a supported model: polynomial towers $k[a][x]$ are flattened, number fields $k(\alpha)[x]$ built with \pkg{toField} are modeled as $k[x,\alpha]/(\text{min.\ poly.})$, and fraction fields $\Frac(A)[x]$ are handled by clearing denominators in $A[x]$ (using the fact that rational powers commute with localization).
 \end{remark}
 
-\section{Algorithms for Rational Symbolic and Saturated Powers}
+\section{Algorithms for Rational Symbolic and Saturated Powers}\label{sec:rsp}
 
 \subsection{General Ideals via Saturation and Primary Decomposition}
 
@@ -316,7 +323,7 @@ When $\Ass(I) = \Min(I)$, every $v \in \RV(I)$ satisfies $I \subseteq c(v)$, so 
 Then $\Ass(I_{\mathrm{emb}}) = \{(x,y), (x,z), (y,z), (x,y,z,w)\}$, so $\overline{(I_{\mathrm{emb}})_{(u)}} = \overline{(I_{\mathrm{emb}})_u}$ for all $u \in \QQ_+$. The Rees valuation $v$ with weight $(1,1,1,0)$ and $v(I_{\mathrm{emb}}) = 2$ has center $(x,y,z) \notin \Ass(I_{\mathrm{emb}})$, yet $(x,y,z) \subsetneq (x,y,z,w) \in \Ass(I_{\mathrm{emb}})$. At $u = 2$, the monomial $xyz w^{10}$ satisfies $v'(xyz w^{10}) \ge 2 v'(I_{\mathrm{emb}})$ for all $v' \in \RV(I_{\mathrm{emb}})$ with $c(v') \in \Ass(I_{\mathrm{emb}})$, whereas $v(xyz w^{10}) = 3 < 4$, so $xyz w^{10} \notin \overline{(I_{\mathrm{emb}})_{(2)}} = \overline{(I_{\mathrm{emb}})_2}$.
 \end{remark}
 
-\section{Package Reference and Examples}
+\section{Package Reference and Examples}\label{sec:examples}
 
 Table~\ref{tab:functions} lists all 14 exported functions of \pkg{RationalPowers}. Every function accepting a rational exponent $u \in \QQ_{\ge 0}$ also accepts a non-negative integer $n \in \ZZ_{\ge 0}$ or a separate numerator/denominator pair $(p, e) \in \ZZ_{\ge 0} \times \ZZ_{>0}$, and \pkg{rationalPower}, \pkg{rationalSymbolicPower}, and \pkg{rationalSaturatedPower} preserve the \pkg{MonomialIdeal} type when given monomial-ideal inputs.
 
@@ -413,7 +420,7 @@ o24 = ideal (x, y^2)
 \end{lstlisting}
 \end{example}
 
-\section{Benchmarks}
+\section{Benchmarks}\label{sec:benchmarks}
 
 Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (Ubuntu 22.04 WSL2, x86\_64). On monomial ideals, the homogenized-cone Hilbert basis method (\pkg{"Polyhedral"}) outperforms general Grauert--Remmert normalization by an order of magnitude (e.g., $0.008\text{ s}$ vs.\ $0.101\text{ s}$ for $\overline{(x^2,y^3)_{5/6}}$). For non-monomial ideals, \pkg{rationalPowerFiltration} amortizes normalization across all numerators (computing $\overline{(x^2-y^3, xy)_{m/2}}$ for $m=1,2,3$ in $0.319\text{ s}$, compared to $0.309\text{ s}$ for $m=1$ alone).
 
