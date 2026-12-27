@@ -5,6 +5,8 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{microtype}
@@ -150,11 +152,23 @@ for some $\mu_i, \lambda_k \ge 0$. Comparing the last coordinate gives $\sum_{k=
 Every lattice point in $K_{p,e}(I)$ with last coordinate $0$ lies in $\ZZ_{\ge 0}^n \times \{0\}$. Since the last coordinate is non-negative and additive on $K_{p,e}(I)$, a point $(\mathbf{u},1) \in K_{p,e}(I) \cap \ZZ^{n+1}$ is reducible in $K_{p,e}(I) \cap \ZZ^{n+1}$ if and only if $(\mathbf{u},1) = (\mathbf{u}',1) + (\mathbf{w},0)$ for some $(\mathbf{u}',1) \in K_{p,e}(I) \cap \ZZ^{n+1}$ and $\mathbf{w} \in \ZZ_{\ge 0}^n \setminus \{0\}$, i.e., if and only if $x^{\mathbf{u}'}$ properly divides $x^{\mathbf{u}}$. Hence the Hilbert basis elements at height $1$ are precisely the minimal monomial generators of $\overline{I_{p/e}}$.
 \end{proof}
 
-In \pkg{RationalPowers}, Theorem~\ref{thm:monomial-hb} is implemented as the \pkg{"Polyhedral"} strategy via \pkg{coneFromVData} and \pkg{hilbertBasis} from \pkg{Polyhedra} \cite{Polyhedra}. Moreover, \pkg{monomialReesValuations} extracts the primitive Rees valuations $\{(v_j, v_j(I))\}_{j=1}^s$ directly from the bounded facets of $\NP(I)$, which yields:
+In \pkg{RationalPowers}, Theorem~\ref{thm:monomial-hb} is implemented in Algorithm~\ref{alg:monomial-rp} as the \pkg{"Polyhedral"} strategy via \pkg{coneFromVData} and \pkg{hilbertBasis} from \pkg{Polyhedra} \cite{Polyhedra}. Moreover, \pkg{monomialReesValuations} extracts the primitive Rees valuations $\{(v_j, v_j(I))\}_{j=1}^s$ directly from the bounded facets of $\NP(I)$, which yields:
 \begin{itemize}
   \item \pkg{isInRationalPower}: $f \in \overline{I_{p/e}} \iff e \cdot v_j(\mathbf{u}) \ge p \cdot v_j(I)$ for every $j$ and every $\mathbf{u} \in \supp(f)$, avoiding any Hilbert-basis computation;
   \item \pkg{jumpingNumbers}: since $r \mapsto \overline{I_r}$ is left-continuous and can jump only at multiples of $1/v_j(I)$, we assemble all candidates $q_1 < \dots < q_r$ of the form $k/v_j(I)$ in the requested interval together with a probe $q_{r+1} = q_r + \frac{1}{2L}$ (where $L = \lcm_j v_j(I)$) and retain those $q_i$ satisfying $\overline{I_{q_i}} \neq \overline{I_{q_{i+1}}}$.
 \end{itemize}
+
+\begin{algorithm}[ht]
+\caption{Polyhedral Rational Power of a Monomial Ideal (\pkg{Strategy => "Polyhedral"})}\label{alg:monomial-rp}
+\begin{algorithmic}[1]
+\Require Nonzero proper monomial ideal $I = (x^{\mathbf{a}_1},\dots,x^{\mathbf{a}_m}) \subseteq \kk[x_1,\dots,x_n]$; reduced exponent $u = p/e \in \QQ_{>0}$.
+\Ensure Minimal monomial generating set of $\overline{I_{p/e}}$.
+\State Form the ray matrix $M \in \ZZ^{(n+1)\times(n+m)}$ with columns $(\mathbf{e}_1,0),\dots,(\mathbf{e}_n,0),(p\mathbf{a}_1,e),\dots,(p\mathbf{a}_m,e)$.
+\State Construct $K_{p,e}(I) \gets \cone(M) \subseteq \RR_{\ge 0}^{n+1}$ and compute its Hilbert basis $\mathcal{H}$.
+\State $\mathcal{G} \gets \{ x^{\mathbf{h}} \mid (\mathbf{h}, 1) \in \mathcal{H} \}$.
+\State \Return $\langle \mathcal{G} \rangle$.
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{General Ideals via Grauert--Remmert Normalization}
 
@@ -190,7 +204,37 @@ where the penultimate equivalence uses $\overline{R[Iu]}^{R[u]} = \bigoplus_{m \
 (2) Since $\sqrt{fR} = \sqrt{aR}$, inverting $f$ inverts $a$, so $T = (aT)/a \in B_f$ and thus $B_f = R_f[T]$, which is normal because $R$ is normal. Since $B$ is a reduced Noetherian ring and $f \in J = \sqrt{fB}$ is a nonzerodivisor with $B_f$ normal, the Grauert--Remmert criterion \cite[Section~3.6]{SH06} states that $B$ is normal if and only if $\operatorname{Hom}_B(J, J) = B$, and every element of $\operatorname{Hom}_B(J, J) = \frac{1}{f}(fJ :_B J)$ lies in $\overline{B} \subseteq R[T]$.
 \end{proof}
 
-In \pkg{RationalPowers}, \pkg{Strategy => "Rees"} stores $B \subseteq R[T]$ by its homogeneous generators $\{(c_k, m_k)\}$ representing $c_k T^{m_k}$. When $R$ is a polynomial ring, the initial algebra is seeded with the prime-factor roots $\prod_i p_i^{\lceil m \cdot \nu_{p_i}(g)/e \rceil} T^m \in \overline{I_{m/e}} T^m$ for each generator $g$ of $I$ and $1 \le m \le e$. At each iteration, we present $B$ with its inclusion $B \hookrightarrow R[T]$, compute $J = \sqrt{fB}$ and $(fJ :_B J)$, split each element of $(fJ :_B J) \setminus fB$ into its $T$-homogeneous components $c T^m \in R[T]$, divide $c$ by $f$ in $R$, and adjoin any new generators $(c/f, m)$ while pruning redundant ones. Because $\overline{B}$ is a finite $B$-module, this loop terminates strictly at $\overline{B}$ in any characteristic, without relying on Jacobian ideals or graded ring presentations (handling non-homogeneous normalizations directly via $T$-exponents in $R[T]$). Once $\overline{B}$ is computed, the ideals $\overline{I_{p/e}}$ for $p = 1,\dots,m$ are read off directly from the pruned generators by dynamic programming, so \pkg{rationalPowerFiltration(I, e, m)} runs the normalization loop only \emph{once}.
+In \pkg{RationalPowers}, \pkg{Strategy => "Rees"} implements Theorem~\ref{thm:rees-ext} via Algorithm~\ref{alg:grauert-remmert}, storing $B \subseteq R[T]$ by its homogeneous generators $\{(c_k, m_k)\}$ representing $c_k T^{m_k}$. When $R$ is a polynomial ring, the initial algebra is seeded with the prime-factor roots $\prod_i p_i^{\lceil m \cdot \nu_{p_i}(g)/e \rceil} T^m \in \overline{I_{m/e}} T^m$ for each generator $g$ of $I$ and $1 \le m \le e$. At each iteration, we present $B$ with its inclusion $B \hookrightarrow R[T]$, compute $J = \sqrt{fB}$ and $(fJ :_B J)$, split each element of $(fJ :_B J) \setminus fB$ into its $T$-homogeneous components $c T^m \in R[T]$, divide $c$ by $f$ in $R$, and adjoin any new generators $(c/f, m)$ while pruning redundant ones. Because $\overline{B}$ is a finite $B$-module, Algorithm~\ref{alg:grauert-remmert} terminates strictly at $\overline{B}$ in any characteristic, without relying on Jacobian ideals or graded ring presentations (handling non-homogeneous normalizations directly via $T$-exponents in $R[T]$). Once $\overline{B}$ is computed, the ideals $\overline{I_{p/e}}$ for $p = 1,\dots,m$ are read off directly from the pruned generators by dynamic programming, so \pkg{rationalPowerFiltration(I, e, m)} runs the normalization loop only \emph{once}.
+
+\begin{algorithm}[ht]
+\caption{Grauert--Remmert Normalization for General Rational Powers (\pkg{Strategy => "Rees"})}\label{alg:grauert-remmert}
+\begin{algorithmic}[1]
+\Require Nonzero proper ideal $I = (f_0,\dots,f_r)$ in a normal affine domain $R$; denominator $e \in \ZZ_{>0}$; target numerators $p_1,\dots,p_s \in \ZZ_{>0}$.
+\Ensure The rational powers $\overline{I_{p_1/e}},\dots,\overline{I_{p_s/e}}$ and the normalized algebra $\overline{B_e}$.
+\State Choose a lowest-degree nonzero generator $a \in \{f_0,\dots,f_r\}$.
+\If{$R$ is a polynomial ring}
+  \State $f \gets$ squarefree part of $a$; for each $g \in \{f_0,\dots,f_r\}$ and $1 \le m < e$, set $r_{g,m} \gets \prod_i p_i^{\lceil m \cdot \nu_{p_i}(g)/e\rceil}$.
+\Else
+  \State $f \gets a$; set $r_{g,m} \gets g$ for all $g \in \{f_0,\dots,f_r\}$ and $1 \le m < e$.
+\EndIf
+\State $\mathcal{G} \gets \textsc{Prune}\bigl(\{(r_{g,m}, m) : 1 \le m < e\} \cup \{(g, e)\}\bigr)$.
+\Loop
+  \State Present $B = R[\{c T^m : (c,m) \in \mathcal{G}\}]$ with its inclusion $\iota : B \hookrightarrow R[T]$.
+  \State $J \gets \sqrt{fB}$; compute generators $\mathcal{H}$ of $(fJ :_B J)$ not in $fB$.
+  \State $\mathcal{E} \gets \emptyset$.
+  \For{each $h \in \mathcal{H}$ and each $T$-homogeneous term $c T^m$ of $\iota(h) \in R[T]$}
+    \State Compute $q = c / f \in R$ and append $(q, m)$ to $\mathcal{E}$.
+  \EndFor
+  \State Remove from $\mathcal{E}$ all $(q,m)$ already belonging to the degree-$m$ piece of $B$.
+  \If{$\mathcal{E} = \emptyset$}
+    \State \textbf{break} \Comment{$B = \overline{B_e}$ by Theorem~\ref{thm:rees-ext}(2)}
+  \EndIf
+  \State $\mathcal{G} \gets \textsc{Prune}(\mathcal{G} \cup \mathcal{E})$.
+\EndLoop
+\State Set $P_0 \gets R$; for $m = 1,\dots,\max_i p_i$, set $P_m \gets \sum_{(c,d) \in \mathcal{G},\, d \le m} c \cdot P_{m-d}$.
+\State \Return $(P_{p_1},\dots,P_{p_s})$ and $B$.
+\end{algorithmic}
+\end{algorithm}
 
 \begin{remark}[Arbitrary affine rings and extended coefficient fields]\label{rem:general-rings}
 If $R$ is a non-normal affine domain with normalization $\iota : R \hookrightarrow \overline{R}$, then \cite[Proposition~1.6.1]{SH06} gives $\overline{I_{p/e}} = \iota^{-1}\bigl(\overline{(I\overline{R})_{p/e}}\bigr)$. For an arbitrary (possibly reducible or non-reduced) affine ring $R$, \cite[Proposition~1.1.5]{SH06} gives
@@ -215,7 +259,21 @@ For arbitrary ideals in arbitrary affine rings, \pkg{rationalSymbolicPower} impl
 \]
 (\pkg{Strategy => "Saturation"}, the default for non-monomial ideals). Equivalently, if $J = \bigcap_i Q_i$ is an irredundant primary decomposition, then $\overline{I_{(u)}}$ is the intersection of all $Q_i$ whose radical $\sqrt{Q_i}$ is contained in some $\q \in \Ass_R(I)$ (\pkg{Strategy => "PrimaryDecomposition"}).
 
-For a fixed denominator $e$, the command \pkg{rationalSymbolicPowerFiltration(I, e, m)} computes $\{\overline{I_{1/e}},\dots,\overline{I_{m/e}}\}$ using a single normalization of $B_e$ and then saturates each graded piece with respect to $\Ass_R(I)$.
+For a fixed denominator $e$, the command \pkg{rationalSymbolicPowerFiltration(I, e, m)} computes $\{\overline{I_{1/e}},\dots,\overline{I_{m/e}}\}$ using a single normalization of $B_e$ and then saturates each graded piece with respect to $\Ass_R(I)$ via Algorithm~\ref{alg:general-rsp}.
+
+\begin{algorithm}[ht]
+\caption{Rational Symbolic Power of a General Ideal (\pkg{Strategy => "Saturation"})}\label{alg:general-rsp}
+\begin{algorithmic}[1]
+\Require Ideal $I$ in an affine ring $R$; rational exponent $u = p/e \in \QQ_{>0}$.
+\Ensure The rational symbolic power $\overline{I_{(u)}}$.
+\State Compute $J \gets \overline{I_u}$ (via Algorithm~\ref{alg:grauert-remmert} and Remark~\ref{rem:general-rings}).
+\State Compute $\mathcal{A} \gets \Ass_R(I)$ and $\mathcal{B} \gets \{ \p \in \Ass_R(J) \mid \p \not\subseteq \q \text{ for all } \q \in \mathcal{A} \}$.
+\If{$\mathcal{B} = \emptyset$}
+  \State \Return $J$.
+\EndIf
+\State Set $K_u \gets \bigcap_{\p \in \mathcal{B}} \p$ and \Return $J : K_u^\infty$.
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Monomial Ideals via the Symbolic Region \texorpdfstring{$\Sigma(I)$}{Sigma(I)}}
 
@@ -235,7 +293,20 @@ As in Theorem~\ref{thm:monomial-hb}, the minimal generators of $\overline{I_{(p/
 \[
   K^s_{p,e}(I) \;=\; \bigl\{ (\mathbf{a}, t) \in \RR_{\ge 0}^{n+1} \;\big|\; e \cdot v(x^{\mathbf{a}}) - p \cdot v(I)\, t \ge 0 \ \forall\, v \in \RV_a(I) \bigr\},
 \]
-which \pkg{Strategy => "Polyhedral"} computes via \pkg{coneFromHData} and \pkg{hilbertBasis}.
+which \pkg{Strategy => "Polyhedral"} computes via \pkg{coneFromHData} and \pkg{hilbertBasis} as summarized in Algorithm~\ref{alg:monomial-rsp}.
+
+\begin{algorithm}[ht]
+\caption{Polyhedral Rational Symbolic Power of a Monomial Ideal (\pkg{Strategy => "Polyhedral"})}\label{alg:monomial-rsp}
+\begin{algorithmic}[1]
+\Require Nonzero proper monomial ideal $I \subseteq \kk[x_1,\dots,x_n]$; reduced exponent $u = p/e \in \QQ_{>0}$.
+\Ensure Minimal monomial generating set of $\overline{I_{(p/e)}}$.
+\State Extract primitive Rees valuations $\RV(I) = \{(\lambda_j, c_j)\}$ from the bounded facets of $\NP(I)$.
+\State Compute $\mathcal{A} \gets \Ass(I)$ and filter $\RV_a(I) \gets \{(\lambda_j, c_j) \in \RV(I) \mid \exists\,\p \in \mathcal{A},\; c(\lambda_j) \subseteq \p\}$.
+\State Construct the H-cone $K^s_{p,e}(I) = \{(\mathbf{a}, t) \in \RR_{\ge 0}^{n+1} \mid e\langle \lambda_j, \mathbf{a}\rangle - p c_j t \ge 0 \ \forall\, (\lambda_j, c_j) \in \RV_a(I)\}$.
+\State Compute the Hilbert basis $\mathcal{H}$ of $K^s_{p,e}(I)$ and set $\mathcal{G} \gets \{x^{\mathbf{h}} \mid (\mathbf{h}, 1) \in \mathcal{H}\}$.
+\State \Return $\langle \mathcal{G} \rangle$.
+\end{algorithmic}
+\end{algorithm}
 
 \begin{remark}[Embedded primes and $\RV_a(I)$]\label{rem:embedded}
 When $\Ass(I) = \Min(I)$, every $v \in \RV(I)$ satisfies $I \subseteq c(v)$, so $c(v) \subseteq \p \in \Min(I)$ forces $c(v) = \p$. When $I$ has embedded primes, however, the inclusion $c(v) \subseteq \p$ in \cite[Definition~4.4]{DHMM} can be strict and cannot be replaced by equality. For instance, in $\QQ[x,y,z,w]$, take
