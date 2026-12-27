@@ -89,7 +89,7 @@
 \begin{document}
 
 \begin{abstract}
-We present the \Mtwo{} package \pkg{RationalPowers} (version~1.0) for computing \emph{rational powers} $\overline{I_u}$ (in the sense of Kirby--Mehran, Lejeune-Jalabert--Teissier, and Swanson--Huneke) and \emph{rational symbolic powers} $\overline{I_{(u)}}$ (introduced by Dey, H\`a, Mahato, and Mantero) of ideals in affine rings over a field, together with rational saturated powers $\sat_K(\overline{I_u})$, normalized rational Rees algebras, filtrations, jumping numbers, and polyhedral invariants. For monomial ideals in polynomial rings, the package implements exact Hilbert-basis algorithms over the Newton polyhedron $\NP(I)$ and the symbolic region $\Sigma(I)$. For arbitrary (non-monomial, possibly non-homogeneous) ideals in arbitrary affine rings---including non-normal domains, reducible rings, and non-reduced rings---the package introduces a Rees-extension normalization algorithm combined with saturation and primary decomposition.
+We present the \Mtwo{} package \pkg{RationalPowers} (version~1.0) for computing \emph{rational powers} $\overline{I_u}$ (in the sense of Kirby--Mehran, Lejeune-Jalabert--Teissier, and Swanson--Huneke) and \emph{rational symbolic powers} $\overline{I_{(u)}}$ (introduced by Dey, H\`a, Mahato, and Mantero) of ideals in affine rings over a field, together with rational saturated powers $\sat_K(\overline{I_u})$, normalized rational Rees algebras, filtrations, jumping numbers, and polyhedral invariants. For monomial ideals in polynomial rings, the package implements exact Hilbert-basis algorithms over the Newton polyhedron $\NP(I)$ and the symbolic region $\Sigma(I)$. For arbitrary (non-monomial, possibly non-homogeneous) ideals in arbitrary affine rings---including non-normal domains, reducible rings, non-reduced rings, and rings over number fields, fraction fields, or polynomial towers---the package implements a characteristic-free Grauert--Remmert normalization algorithm combined with saturation and primary decomposition.
 \end{abstract}
 
 \maketitle
@@ -115,7 +115,7 @@ Following \cite[Remark~2.3 and Lemma~2.7]{DHMM}, when $u \in \ZZ_{>0}$ the subsc
 Although \Mtwo{} \cite{M2} provides built-in tools for integral closures of integer powers via \pkg{IntegralClosure} \cite{IntegralClosure} and for integer symbolic powers via \pkg{SymbolicPowers}, no standard package computes rational powers of \emph{general} (non-monomial) ideals or rational symbolic powers (see \cite{DDLP+23} for prior computational algorithms for rational powers of monomial ideals). The package \pkg{RationalPowers} unifies both theories in a single implementation supporting:
 \begin{enumerate}[label=(\arabic*)]
   \item fast polyhedral Hilbert-basis algorithms for $\overline{I_u}$ and $\overline{I_{(u)}}$ of monomial ideals via $\NP(I)$ and the symbolic region $\Sigma(I)$;
-  \item a general Rees-extension normalization algorithm for $\overline{I_u}$ and fixed-denominator filtrations $\{\overline{I_{m/e}}\}_{m \ge 1}$ in arbitrary affine rings over a field;
+  \item a characteristic-free Grauert--Remmert normalization algorithm for $\overline{I_u}$ and fixed-denominator filtrations $\{\overline{I_{m/e}}\}_{m \ge 1}$ in arbitrary affine rings (including over number fields, fraction fields, and polynomial towers);
   \item computation of $\overline{I_{(u)}}$ for arbitrary ideals via saturation and primary decomposition (\cite[Theorem~3.4]{DHMM});
   \item supporting invariants: Rees valuations $\RV(I)$ and $\RV_a(I)$, Newton polyhedra $\NP(I)$, symbolic regions $\Sigma(I)$, membership tests, and jumping numbers.
 \end{enumerate}
@@ -156,51 +156,48 @@ In \pkg{RationalPowers}, Theorem~\ref{thm:monomial-hb} is implemented as the \pk
   \item \pkg{jumpingNumbers}: since $r \mapsto \overline{I_r}$ is left-continuous and can jump only at multiples of $1/v_j(I)$, we assemble all candidates $q_1 < \dots < q_r$ of the form $k/v_j(I)$ in the requested interval together with a probe $q_{r+1} = q_r + \frac{1}{2L}$ (where $L = \lcm_j v_j(I)$) and retain those $q_i$ satisfying $\overline{I_{q_i}} \neq \overline{I_{q_{i+1}}}$.
 \end{itemize}
 
-\subsection{General Ideals via Rees-Extension Normalization}
+\subsection{General Ideals via Grauert--Remmert Normalization}
 
-For a principal ideal $I = (f)$ in a polynomial ring $R = \kk[x_1,\dots,x_n]$, unique factorization $f = c \prod_i f_i^{m_i}$ immediately gives $\overline{(f)_{p/e}} = \bigl(\prod_i f_i^{\lceil m_i p / e \rceil}\bigr)$. For arbitrary ideals, we construct a graded integral extension of the Rees algebra whose normalization simultaneously encodes all rational powers with denominator $e$.
+For a principal ideal $I = (f)$ in a polynomial ring $R = \kk[x_1,\dots,x_n]$, unique factorization $f = c \prod_i f_i^{m_i}$ immediately gives $\overline{(f)_{p/e}} = \bigl(\prod_i f_i^{\lceil m_i p / e \rceil}\bigr)$. For arbitrary ideals in a normal affine domain $R$, we compute the integral closure of a graded Rees-extension subalgebra of $R[T]$ whose $m$-th graded piece is precisely $\overline{I_{m/e}}$.
 
 \begin{theorem}\label{thm:rees-ext}
-Let $R$ be a normal affine domain, let $I = (f_0,\dots,f_r) \subseteq R$ be a nonzero ideal with $a = f_0 \neq 0$, and let $e \in \ZZ_{>0}$. Let $\mathcal{R}(I) = R[Iu] = R[w_0,\dots,w_r]/K_{\mathcal{R}}$ be the Rees algebra of $I$ (with $w_i \mapsto f_i u$). Equip $\mathcal{R}(I)[Z]$ with the $\ZZ_{\ge 0}$-grading $\deg_T(R) = 0$, $\deg_T(w_i) = e$, and $\deg_T(Z) = 1$, and set
+Let $R$ be a normal affine domain, let $I = (f_0,\dots,f_r) \subseteq R$ be a nonzero ideal with $a = f_0 \neq 0$, and let $e \in \ZZ_{>0}$. Let $B \subseteq R[T]$ be any finitely generated $\ZZ_{\ge 0}$-graded $R$-subalgebra satisfying
 \[
-  B_e \;=\; \mathcal{R}(I)[Z] \big/ (Z^e - a^{e-1} w_0).
+  R[IT^e, aT] \;\subseteq\; B \;\subseteq\; \overline{R[IT^e]}^{R[T]}.
 \]
-Then:
+Choose $f \in R \setminus \{0\}$ with $\sqrt{fR} = \sqrt{aR}$ (e.g., the squarefree part of $a$ when $R$ is a UFD, or $f = a$ in general), and let $J = \sqrt{fB}$. Then:
 \begin{enumerate}[label=(\arabic*)]
-  \item $B_e$ is a graded domain isomorphic to the subalgebra $R[IT^e, aT] \subseteq R[T]$ via $w_i \mapsto f_i T^e$ and $Z \mapsto aT$.
-  \item The integral closure $\overline{B_e}$ of $B_e$ in $\Frac(B_e)$ satisfies
+  \item The integral closure of $B$ in $\Frac(B) = \Frac(R[T])$ is
   \[
-    \overline{B_e} \;=\; \bigoplus_{m \ge 0} \overline{I_{m/e}}\, T^m.
+    \overline{B} \;=\; \overline{R[IT^e]}^{R[T]} \;=\; \bigoplus_{m \ge 0} \overline{I_{m/e}}\, T^m.
+  \]
+  \item The localization $B_f$ equals $R_f[T]$ and is normal. Consequently, by the Grauert--Remmert normality criterion, $B$ is normal (i.e., $B = \overline{B}$) if and only if
+  \[
+    \operatorname{Hom}_B(J, J) \;=\; \tfrac{1}{f}\bigl(fJ :_B J\bigr) \;=\; B.
   \]
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(1) The homomorphism $\varphi : \mathcal{R}(I)[Z] \to R[T]$ sending $w_i \mapsto f_i T^e$ and $Z \mapsto aT$ annihilates $Z^e - a^{e-1}w_0$ since $(aT)^e = a^{e-1}(aT^e)$, inducing a surjection $\bar{\varphi} : B_e \to R[IT^e, aT]$. Because $Z^e - a^{e-1}w_0$ is monic in $Z$, $B_e$ is a free $\mathcal{R}(I)$-module of rank $e$ and therefore embeds into $\Frac(\mathcal{R}(I))[Z]/(Z^e - a^e u)$. Setting $K = \Frac(R)$, the polynomial $Z^e - a^e u \in K[u][Z]$ is irreducible over $K(u)$ by Eisenstein's criterion at $(u)$ in arbitrary characteristic. Hence $\Frac(\mathcal{R}(I))[Z]/(Z^e - a^e u) \cong K(T)$ is a field, so $B_e$ is a domain and $\bar{\varphi}$ is injective.
-
-(2) Since $a \in R \setminus \{0\}$ and $aT \in B_e$, we have $T = (aT)/a \in \Frac(B_e)$, whence $\Frac(B_e) = \Frac(R[T])$. Moreover, $aT$ is integral over $R[IT^e]$ via $(aT)^e = a^{e-1}(aT^e) \in R[IT^e]$. Because $R$ is normal, $R[T]$ is integrally closed in $\Frac(R[T])$, so $\overline{B_e} = \overline{R[IT^e]}^{R[T]} \subseteq R[T]$ is $\ZZ_{\ge 0}$-graded. For any $y \in R$ and $m \ge 0$:
+(1) Since $a \in R \setminus \{0\}$ and $aT \in B$, we have $T = (aT)/a \in \Frac(B)$, so $\Frac(B) = \Frac(R[T])$. Because $R$ is normal, $R[T]$ is integrally closed in $\Frac(R[T])$, so $\overline{B} = \overline{R[IT^e]}^{R[T]} \subseteq R[T]$ is $\ZZ_{\ge 0}$-graded. For any $y \in R$ and $m \ge 0$:
 \begin{align*}
   y T^m \in \overline{R[IT^e]}^{R[T]}
   &\iff (y T^m)^e = y^e (T^e)^m \in \overline{R[IT^e]}^{R[T]} \cap R[T^e] = \overline{R[IT^e]}^{R[T^e]} \\
   &\iff y^e \in \overline{I^m} \iff y \in \overline{I_{m/e}},
 \end{align*}
 where the penultimate equivalence uses $\overline{R[Iu]}^{R[u]} = \bigoplus_{m \ge 0} \overline{I^m} u^m$ \cite[Proposition~5.2.1]{SH06}.
+
+(2) Since $\sqrt{fR} = \sqrt{aR}$, inverting $f$ inverts $a$, so $T = (aT)/a \in B_f$ and thus $B_f = R_f[T]$, which is normal because $R$ is normal. Since $B$ is a reduced Noetherian ring and $f \in J = \sqrt{fB}$ is a nonzerodivisor with $B_f$ normal, the Grauert--Remmert criterion \cite[Section~3.6]{SH06} states that $B$ is normal if and only if $\operatorname{Hom}_B(J, J) = B$, and every element of $\operatorname{Hom}_B(J, J) = \frac{1}{f}(fJ :_B J)$ lies in $\overline{B} \subseteq R[T]$.
 \end{proof}
 
-Constructing $B_e$ from $\mathcal{R}(I)$ requires no additional elimination: we rescale the Rees-variable degrees by $e$, adjoin one variable $Z$ of degree $1$, and mod out by the single binomial $Z^e - a^{e-1} w_0$. When $I$ and $R$ are homogeneous, the multigrading $(\deg_T, \deg_R)$ is preserved with $\deg(Z) = (1, \deg_R(a))$; when $I$ or $R$ is non-homogeneous, the package automatically switches to the 1-dimensional $T$-grading, in which $Z^e - a^{e-1} w_0$ remains homogeneous of degree $e$.
+In \pkg{RationalPowers}, \pkg{Strategy => "Rees"} stores $B \subseteq R[T]$ by its homogeneous generators $\{(c_k, m_k)\}$ representing $c_k T^{m_k}$. When $R$ is a polynomial ring, the initial algebra is seeded with the prime-factor roots $\prod_i p_i^{\lceil m \cdot \nu_{p_i}(g)/e \rceil} T^m \in \overline{I_{m/e}} T^m$ for each generator $g$ of $I$ and $1 \le m \le e$. At each iteration, we present $B$ with its inclusion $B \hookrightarrow R[T]$, compute $J = \sqrt{fB}$ and $(fJ :_B J)$, split each element of $(fJ :_B J) \setminus fB$ into its $T$-homogeneous components $c T^m \in R[T]$, divide $c$ by $f$ in $R$, and adjoin any new generators $(c/f, m)$ while pruning redundant ones. Because $\overline{B}$ is a finite $B$-module, this loop terminates strictly at $\overline{B}$ in any characteristic, without relying on Jacobian ideals or graded ring presentations (handling non-homogeneous normalizations directly via $T$-exponents in $R[T]$). Once $\overline{B}$ is computed, the ideals $\overline{I_{p/e}}$ for $p = 1,\dots,m$ are read off directly from the pruned generators by dynamic programming, so \pkg{rationalPowerFiltration(I, e, m)} runs the normalization loop only \emph{once}.
 
-After computing $\overline{B_e}$ via \pkg{integralClosure} \cite{IntegralClosure}, we recover $\overline{I_{p/e}} \subseteq R$ from the degree-$p$ piece $[\overline{B_e}]_p \cong \overline{I_{p/e}} T^p$ using the $R$-module inclusion
-\[
-  \phi : R \cdot a^p \hookrightarrow [\overline{B_e}]_p, \qquad a^p \mapsto Z^p,
-\]
-lifting $\phi$ to an ideal embedding via syzygies of the transpose presentation of $[\overline{B_e}]_p$. Calling \pkg{rationalPowerFiltration(I, e, m)} normalizes $B_e$ \emph{once} and extracts degrees $p = 1,\dots,m$ from the same $\overline{B_e}$.
-
-\begin{remark}[Non-normal, reducible, and non-reduced affine rings]\label{rem:general-rings}
-If $R$ is an affine domain that is not normal, let $\iota : R \hookrightarrow \overline{R}$ denote its normalization; by \cite[Proposition~1.6.1]{SH06}, $\overline{I^p} = \overline{I^p \overline{R}} \cap R$, and hence $\overline{I_{p/e}} = \iota^{-1}\bigl(\overline{(I\overline{R})_{p/e}}\bigr)$. For an arbitrary (possibly reducible or non-reduced) affine ring $R$, \cite[Proposition~1.1.5]{SH06} gives
+\begin{remark}[Arbitrary affine rings and extended coefficient fields]\label{rem:general-rings}
+If $R$ is a non-normal affine domain with normalization $\iota : R \hookrightarrow \overline{R}$, then \cite[Proposition~1.6.1]{SH06} gives $\overline{I_{p/e}} = \iota^{-1}\bigl(\overline{(I\overline{R})_{p/e}}\bigr)$. For an arbitrary (possibly reducible or non-reduced) affine ring $R$, \cite[Proposition~1.1.5]{SH06} gives
 \[
   \overline{I_{p/e}} \;=\; \bigcap_{\p \in \Min(R)} \pi_\p^{-1}\Bigl(\overline{\bigl(I(R/\p)\bigr)_{p/e}}\Bigr),
 \]
-where $\pi_\p : R \to R/\p$ is the canonical projection (contributing $\p$ whenever $I \subseteq \p$ and $p > 0$). Thus \pkg{Strategy => "Rees"} handles arbitrary affine rings over a field.
+where $\pi_\p : R \to R/\p$ is the canonical projection (contributing $\p$ whenever $I \subseteq \p$ and $p > 0$). Finally, for coefficient rings not directly supported by \pkg{integralClosure} or \pkg{minimalPrimes}, the package automatically reduces to a supported model: polynomial towers $k[a][x]$ are flattened, number fields $k(\alpha)[x]$ built with \pkg{toField} are modeled as $k[x,\alpha]/(\text{min.\ poly.})$, and fraction fields $\Frac(A)[x]$ are handled by clearing denominators in $A[x]$ (using the fact that rational powers commute with localization).
 \end{remark}
 
 \section{Algorithms for Rational Symbolic and Saturated Powers}
@@ -330,21 +327,24 @@ o18 = (ideal (x*z, y^2, x*y, x^2), ideal (x, y^2))
 \end{lstlisting}
 \end{example}
 
-\begin{example}[Singular quotient rings]
-The Rees-extension algorithm handles both normal non-UFD domains (such as the quadratic cone) and non-normal domains (such as the cuspidal cubic):
+\begin{example}[Singular quotient rings, repeated factors, and extended coefficient fields]
+The Grauert--Remmert engine handles normal non-UFD domains (such as the quadratic cone), non-normal and non-homogeneous domains (such as the cuspidal and nodal cubics), repeated common factors, and number or fraction fields:
 \begin{lstlisting}
 i19 : S1 = QQ[x,y,z] / ideal(x*y - z^2);
 i20 : rationalPower(ideal(x), 1/2), rationalSymbolicPower(ideal(x), 1/2)
 o20 = (ideal (z, x), ideal (z, x))
-i21 : S2 = QQ[x,y] / ideal(y^2 - x^3);
-i22 : rationalPower(ideal(x), 1/2), rationalPower(ideal(x), 3/2)
-o22 = (ideal (y, x), ideal (y, x^2))
+i21 : C = QQ[x,y] / ideal(y^2 - x^2*(x + 1));
+i22 : rationalPower(ideal(x_C), 1/2)
+o22 = ideal (y, x)
+i23 : K = toField(QQ[i]/(i^2 + 1)); SK = K[x,y];
+i24 : rationalPower(ideal(x^2 + i*y^3, x*y), 1/2)
+o24 = ideal (x, y^2)
 \end{lstlisting}
 \end{example}
 
 \section{Benchmarks}
 
-Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (Ubuntu 22.04 WSL2, x86\_64). On monomial ideals, the homogenized-cone Hilbert basis method (\pkg{"Polyhedral"}) outperforms general Rees-extension normalization by more than three orders of magnitude for larger denominators (e.g., $0.008\text{ s}$ vs.\ $10.46\text{ s}$ for $\overline{(x^2,y^3)_{5/6}}$). For non-monomial ideals, \pkg{rationalPowerFiltration} amortizes the cost of normalizing $B_e$ across all numerators (computing $\overline{(x^2-y^3, xy)_{m/2}}$ for $m=1,2,3$ in $0.25\text{ s}$, compared to $0.21\text{ s}$ for $m=1$ alone).
+Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (Ubuntu 22.04 WSL2, x86\_64). On monomial ideals, the homogenized-cone Hilbert basis method (\pkg{"Polyhedral"}) outperforms general Grauert--Remmert normalization by an order of magnitude (e.g., $0.008\text{ s}$ vs.\ $0.101\text{ s}$ for $\overline{(x^2,y^3)_{5/6}}$). For non-monomial ideals, \pkg{rationalPowerFiltration} amortizes normalization across all numerators (computing $\overline{(x^2-y^3, xy)_{m/2}}$ for $m=1,2,3$ in $0.319\text{ s}$, compared to $0.309\text{ s}$ for $m=1$ alone).
 
 \begin{table}[ht]
 \centering
@@ -355,20 +355,23 @@ Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (
 Computation & Strategy & \#\,Gens & Time (s) \\
 \midrule
 $\overline{(x^2, y^3)_{5/6}}$ in $\QQ[x,y]$ & \pkg{"Polyhedral"} & 3 & 0.008 \\
-$\overline{(x^2, y^3)_{5/6}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 3 & 10.459 \\
+$\overline{(x^2, y^3)_{5/6}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 3 & 0.101 \\
 $\overline{(x^4, xy^2, y^5, z^3)_{2/3}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 8 & 0.011 \\
-$\overline{(x^4, xy^2, y^5, z^3)_{(2/3)}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 8 & 0.016 \\
-$\overline{(xy, yz, zx)_{(2)}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 4 & 0.025 \\
-$\overline{(xy, yz, zx)_{(2)}}$ in $\QQ[x,y,z]$ & \pkg{"Saturation"} & 4 & 0.012 \\
-$\overline{(I_{\mathrm{emb}})_{(2)}}$ (Remark~\ref{rem:embedded}) in $\QQ[x,y,z,w]$ & \pkg{"Polyhedral"} & 203 & 0.096 \\
-$\overline{(I_{\mathrm{emb}})_{(2)}}$ (Remark~\ref{rem:embedded}) in $\QQ[x,y,z,w]$ & \pkg{"Saturation"} & 203 & 0.075 \\
-$\overline{(x^2 - y^3, xy)_{1/2}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 2 & 0.206 \\
-Filtration $\overline{(x^2 - y^3, xy)_{m/2}}$ ($m=1,2,3$) & \pkg{"Rees"} (single norm.) & 4 & 0.254 \\
-$\overline{I[0]_{(1)}}$ (Example~2.8 of \cite{DHMM}) & \pkg{"Saturation"} & 3 & 0.128 \\
-$\overline{I[0]_{(1/2)}}$ (Example~2.8 of \cite{DHMM}) & \pkg{"Saturation"} & 2 & 0.811 \\
-$\overline{(x)_{1/2}}$ in $\QQ[x,y,z]/(xy - z^2)$ & \pkg{"Rees"} & 2 & 0.133 \\
-$\overline{(x)_{(1/2)}}$ in $\QQ[x,y,z]/(xy - z^2)$ & \pkg{"Saturation"} & 2 & 0.151 \\
-$\overline{(x)_{3/2}}$ in $\QQ[x,y]/(y^2 - x^3)$ & \pkg{"Rees"} & 2 & 0.171 \\
+$\overline{(x^4, xy^2, y^5, z^3)_{(2/3)}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 8 & 0.017 \\
+$\overline{(xy, yz, zx)_{(2)}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 4 & 0.017 \\
+$\overline{(xy, yz, zx)_{(2)}}$ in $\QQ[x,y,z]$ & \pkg{"Saturation"} & 4 & 0.018 \\
+$\overline{(I_{\mathrm{emb}})_{(2)}}$ (Remark~\ref{rem:embedded}) in $\QQ[x,y,z,w]$ & \pkg{"Polyhedral"} & 203 & 0.065 \\
+$\overline{(I_{\mathrm{emb}})_{(2)}}$ (Remark~\ref{rem:embedded}) in $\QQ[x,y,z,w]$ & \pkg{"Saturation"} & 203 & 0.063 \\
+$\overline{((x+y)^3, (x+y)^2 y)_{1/3}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 1 & 0.159 \\
+$\overline{(x^2 - y^3, xy)_{1/2}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 2 & 0.309 \\
+Filtration $\overline{(x^2 - y^3, xy)_{m/2}}$ ($m=1,2,3$) & \pkg{"Rees"} (single norm.) & 4 & 0.319 \\
+$\overline{I[0]_{(1)}}$ (Example~2.8 of \cite{DHMM}) & \pkg{"Saturation"} & 3 & 0.132 \\
+$\overline{I[0]_{(1/2)}}$ (Example~2.8 of \cite{DHMM}) & \pkg{"Saturation"} & 2 & 0.652 \\
+$\overline{(x)_{1/2}}$ in $\QQ[x,y,z]/(xy - z^2)$ & \pkg{"Rees"} & 2 & 0.062 \\
+$\overline{(x)_{(1/2)}}$ in $\QQ[x,y,z]/(xy - z^2)$ & \pkg{"Saturation"} & 2 & 0.072 \\
+$\overline{(x)_{3/2}}$ in $\QQ[x,y]/(y^2 - x^3)$ & \pkg{"Rees"} & 2 & 0.103 \\
+$\overline{(x)_{1/2}}$ in $\QQ[x,y]/(y^2 - x^2(x+1))$ & \pkg{"Rees"} & 2 & 0.084 \\
+$\overline{(x^2 + i y^3, xy)_{1/2}}$ in $\QQ(i)[x,y]$ & \pkg{"Rees"} & 2 & 0.447 \\
 \bottomrule
 \end{tabular}
 \end{table}

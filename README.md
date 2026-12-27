@@ -8,7 +8,7 @@ A *Macaulay2* package by **Dipendranath Mahato** for computing:
 ## Exported Functions
 
 ### Rational Powers
-- `rationalPower(I, u)` / `rationalPower(I, p, e)` — computes $\overline{I_u}$ (`Strategy => "Polyhedral"` for monomial ideals via homogenized Newton cones, UFD factorization for principal ideals in polynomial rings, or `Strategy => "Rees"` via normalized Rees-extension algebras $\overline{R[I T^e, a T]}$ for arbitrary ideals in arbitrary affine rings).
+- `rationalPower(I, u)` / `rationalPower(I, p, e)` — computes $\overline{I_u}$ (`Strategy => "Polyhedral"` for monomial ideals via homogenized Newton cones, UFD factorization for principal ideals in polynomial rings, or `Strategy => "Rees"` via characteristic-free Grauert–Remmert normalization of $\overline{R[I T^e, a T]}$ for arbitrary ideals in arbitrary affine rings, including over number fields, fraction fields, and polynomial towers).
 - `isInRationalPower(f, I, u)` — tests membership $f \in \overline{I_u}$.
 - `rationalReesAlgebra(I, e)` — returns $\overline{B_e} = \bigoplus_{m \ge 0} \overline{I_{m/e}} T^m$ for a nonzero ideal in a normal affine domain.
 - `rationalPowerFiltration` — fixed-denominator filtration `(I, e, maxNum)` (normalizing $B_e$ once) or monomial jumping filtration `(I, a, b)`.
