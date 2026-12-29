@@ -3,6 +3,21 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\makeatletter
+\def\LT@makecaption#1#2#3{%
+  \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
+    \reset@font
+    \sbox\@tempboxa{#1{\textsc{#2.} }#3}%
+    \ifdim\wd\@tempboxa>\hsize
+      #1{\textsc{#2.} }#3%
+    \else
+      \hbox to\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi
+    \endgraf\vskip 0.6\baselineskip}%
+  \hss}}}
+\makeatother
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{algorithm}
@@ -424,14 +439,23 @@ o24 = ideal (x, y^2)
 
 Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (Ubuntu 22.04 WSL2, x86\_64). On monomial ideals, the homogenized-cone Hilbert basis method (\pkg{"Polyhedral"}) outperforms general Grauert--Remmert normalization by an order of magnitude (e.g., $0.008\text{ s}$ vs.\ $0.101\text{ s}$ for $\overline{(x^2,y^3)_{5/6}}$). For non-monomial ideals, \pkg{rationalPowerFiltration} amortizes normalization across all numerators (computing $\overline{(x^2-y^3, xy)_{m/2}}$ for $m=1,2,3$ in $0.319\text{ s}$, compared to $0.309\text{ s}$ for $m=1$ alone).
 
-\begin{table}[ht]
-\centering
-\caption{Timings for representative computations in \pkg{RationalPowers} (\Mtwo{} 1.22).}\label{tab:benchmarks}
-\small
-\begin{tabular}{@{}llrr@{}}
+{\small\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}llrr@{}}
+\caption{Timings for representative computations in \pkg{RationalPowers} (\Mtwo{} 1.22).}\label{tab:benchmarks} \\
 \toprule
 Computation & Strategy & \#\,Gens & Time (s) \\
 \midrule
+\endfirsthead
+\caption[]{Timings for representative computations in \pkg{RationalPowers} (continued).} \\
+\toprule
+Computation & Strategy & \#\,Gens & Time (s) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\footnotesize\itshape Continued on next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
 $\overline{(x^2, y^3)_{5/6}}$ in $\QQ[x,y]$ & \pkg{"Polyhedral"} & 3 & 0.008 \\
 $\overline{(x^2, y^3)_{5/6}}$ in $\QQ[x,y]$ & \pkg{"Rees"} & 3 & 0.101 \\
 $\overline{(x^4, xy^2, y^5, z^3)_{2/3}}$ in $\QQ[x,y,z]$ & \pkg{"Polyhedral"} & 8 & 0.011 \\
@@ -450,13 +474,14 @@ $\overline{(x)_{(1/2)}}$ in $\QQ[x,y,z]/(xy - z^2)$ & \pkg{"Saturation"} & 2 & 0
 $\overline{(x)_{3/2}}$ in $\QQ[x,y]/(y^2 - x^3)$ & \pkg{"Rees"} & 2 & 0.103 \\
 $\overline{(x)_{1/2}}$ in $\QQ[x,y]/(y^2 - x^2(x+1))$ & \pkg{"Rees"} & 2 & 0.084 \\
 $\overline{(x^2 + i y^3, xy)_{1/2}}$ in $\QQ(i)[x,y]$ & \pkg{"Rees"} & 2 & 0.447 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 \section*{Acknowledgments}
 
-The author acknowledges the use of Claude (Anthropic) for assisting with code review and identifying initial errors and edge cases in an earlier version of the package.
+The author thanks S.~Dey, T.~H.~H\`a, and P.~Mantero, co-authors of \cite{DHMM}, for their collaboration on rational symbolic powers, which underlies the \texttt{rationalSymbolicPower} function in this package.
+
+The author acknowledges the use of Claude Opus 5.6 (Anthropic), which helped identify errors in an earlier version of the package and proposed modifications to substantial parts of the code. The author reviewed and extended this code and takes full responsibility for the package.
 
 \begin{thebibliography}{99}
 
