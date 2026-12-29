@@ -443,7 +443,7 @@ o24 = ideal (x, y^2)
 
 Table~\ref{tab:benchmarks} reports wall-clock timings measured in \Mtwo{} 1.22 (Ubuntu 22.04 WSL2, x86\_64). On monomial ideals, the homogenized-cone Hilbert basis method (\pkg{"Polyhedral"}) outperforms general Grauert--Remmert normalization by an order of magnitude (e.g., $0.008\text{ s}$ vs.\ $0.101\text{ s}$ for $\overline{(x^2,y^3)_{5/6}}$). For non-monomial ideals, \pkg{rationalPowerFiltration} amortizes normalization across all numerators (computing $\overline{(x^2-y^3, xy)_{m/2}}$ for $m=1,2,3$ in $0.319\text{ s}$, compared to $0.309\text{ s}$ for $m=1$ alone).
 
-{\small\renewcommand{\arraystretch}{1.12}
+{\small\renewcommand{\arraystretch}{1.04}
 \begin{longtable}{@{}llrr@{}}
 \caption{Timings for representative computations in \pkg{RationalPowers} (\Mtwo{} 1.22).}\label{tab:benchmarks} \\
 \toprule
@@ -485,7 +485,7 @@ $\overline{(x^2 + i y^3, xy)_{1/2}}$ in $\QQ(i)[x,y]$ & \pkg{"Rees"} & 2 & 0.447
 
 The author thanks S.~Dey, T.~H.~H\`a, and P.~Mantero, co-authors of \cite{DHMM}, for their collaboration on rational symbolic powers, which underlies the \texttt{rationalSymbolicPower} function in this package.
 
-The author acknowledges the use of Claude Opus 5.6 (Anthropic), which helped identify errors in an earlier version of the package and proposed modifications to substantial parts of the code. The author reviewed and extended this code and takes full responsibility for the package.
+The author acknowledges the use of Claude Opus 5.6 (Anthropic) and Gemini Neon (Google Antigravity), which helped identify errors in an earlier version of the package and proposed modifications to substantial parts of the code. The author reviewed and extended this code and takes full responsibility for the package.
 
 \begin{thebibliography}{99}
 
